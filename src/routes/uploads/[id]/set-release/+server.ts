@@ -3,12 +3,13 @@ import { accepted } from '#lib/server/util/empty-responses.js';
 import normalizeApiInput from '#lib/server/util/normalize-api-input.js';
 import why from '#lib/server/util/why.js';
 import * as v from 'valibot';
+import type { RequestHandler } from './$types';
 
 const SetReleaseSchema = v.object({
     set: v.record(v.string(), v.union([v.string(), v.boolean(), v.file()])),
 });
 
-export async function PATCH({ params, request }) {
+export const PATCH: RequestHandler = async ({ params, request }) => {
 
     let set;
 
@@ -29,4 +30,4 @@ export async function PATCH({ params, request }) {
 
     return accepted();
 
-}
+};

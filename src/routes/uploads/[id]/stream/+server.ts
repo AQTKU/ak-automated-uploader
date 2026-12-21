@@ -1,8 +1,9 @@
 import type { UploadState } from '#lib/server/upload.js';
 import { uploads } from '#lib/server/uploads.js';
 import { error } from '@sveltejs/kit';
+import type { RequestHandler } from './$types.js';
 
-export async function GET({ params, request }) {
+export const GET: RequestHandler = async ({ params, request }) => {
 
     const upload = uploads.get(parseInt(params.id));
     if (!upload) throw error(404);
@@ -62,4 +63,4 @@ export async function GET({ params, request }) {
         }
     });
 
-}
+};

@@ -59,7 +59,7 @@
         <nav class="tabs">
             <ul class="selector">
                 {#each selected as client (client.name)}
-                    <li class:selected={active === client.name}>
+                    <li class={{ selected: active === client.name }}>
                         <button 
                             type="button"
                             onclick={() => active = client.name}

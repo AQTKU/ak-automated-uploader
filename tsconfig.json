@@ -15,6 +15,7 @@
 		"noImplicitReturns": true,
 		"sourceMap": true
 	},
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"include": [
 		"src",
 		"adapter",

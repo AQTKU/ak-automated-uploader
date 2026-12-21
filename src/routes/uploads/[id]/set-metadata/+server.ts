@@ -3,8 +3,9 @@ import { accepted } from '#lib/server/util/empty-responses.js';
 import why from '#lib/server/util/why.js';
 import { MetadataValuesSchema } from '#lib/server/metadata-fields.js';
 import * as v from 'valibot';
+import type { RequestHandler } from './$types';
 
-export async function PATCH({ params, request }) {
+export const PATCH: RequestHandler = async ({ params, request }) => {
 
     let set;
 
@@ -29,4 +30,4 @@ export async function PATCH({ params, request }) {
 
     return accepted();
 
-}
+};

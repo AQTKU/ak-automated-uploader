@@ -1,7 +1,8 @@
 import { uploads } from '#lib/server/uploads.js';
 import type { UploadsState } from '#lib/types.js';
+import type { RequestHandler } from './$types.js';
 
-export async function GET({ request }) {
+export const GET: RequestHandler = async ({ request }) => {
 
     let unsubscribe = () => {};
 

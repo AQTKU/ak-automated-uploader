@@ -27,7 +27,7 @@
         <nav class="tabs">
             <ul class="selector">
                 {#each trackerFields as tracker}
-                    <li class:selected={active === tracker.name}>
+                    <li class={{ selected: active === tracker.name }}>
                         <button 
                             type="button"
                             onclick={() => active = tracker.name}

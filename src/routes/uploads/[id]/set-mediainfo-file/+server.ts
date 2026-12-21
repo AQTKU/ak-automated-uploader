@@ -2,8 +2,9 @@ import { uploads } from '#lib/server/uploads.js';
 import { accepted } from '#lib/server/util/empty-responses.js';
 import why from '#lib/server/util/why.js';
 import * as v from 'valibot';
+import type { RequestHandler } from './$types.js';
 
-export async function PATCH({ params, request }) {
+export const PATCH: RequestHandler = async ({ params, request }) => {
 
     let path;
 
@@ -29,4 +30,4 @@ export async function PATCH({ params, request }) {
 
     return accepted();
 
-}
+};

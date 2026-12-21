@@ -94,8 +94,8 @@
                         <td class="name"><a href="/uploads/{upload.id}">{@html insertWbr(upload.name) }</a></td>
                         <td class="status">
                             {#each activeStatuses as status}
-                                {@const count = upload.statusCounts[status]}
-                                {@const { emoji, label } = splitStatus(status)}
+                                {const count = $derived(upload.statusCounts[status])}
+                                {const { emoji, label } = $derived(splitStatus(status))}
                                     {#if count}
                                         {count} <abbr title={label}>{emoji}</abbr>
                                     {/if}

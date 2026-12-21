@@ -3,8 +3,9 @@ import { accepted } from '#lib/server/util/empty-responses.js';
 import why from '#lib/server/util/why.js';
 import { categories } from '#lib/server/release-tables.js';
 import * as v from 'valibot';
+import type { RequestHandler } from './$types';
 
-export async function POST({ params, request }) {
+export const POST: RequestHandler = async ({ params, request }) => {
 
     let search;
 
@@ -30,4 +31,4 @@ export async function POST({ params, request }) {
 
     return accepted();
 
-}
+};

@@ -79,7 +79,7 @@
 
         <ul class="selector">
             {#each results ?? [] as result}
-                <li class:selected={pendingSelectedId === result.tmdbId || selected?.tmdbId === result.tmdbId}>
+                <li class={{ selected: pendingSelectedId === result.tmdbId || selected?.tmdbId === result.tmdbId }}>
                     <button onclick={() => select(result.tmdbId)}>
                         {result.title} ({result.year}){result.originCountry ? ` (${result.originCountry})` : ''}
                     </button>

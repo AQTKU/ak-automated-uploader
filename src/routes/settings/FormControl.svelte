@@ -2,6 +2,7 @@
     import { dndzone, type DndEvent } from 'svelte-dnd-action';
     import { flip } from 'svelte/animate';
     import type { ImageHostOrderItem, SettingsField } from '#lib/types.js';
+    import { fromAction } from 'svelte/attachments';
 
     let { field, value, name = '', id = '', imageHosts = [] }: {
         field: SettingsField,
@@ -57,7 +58,7 @@
         {:else if field.type === 'imageHosts'}
             <input type="hidden" {name} {id} value={imageHostFieldValue} />
             <span
-                use:dndzone={{items: orderedHosts, flipDurationMs: 150 }}
+                {@attach fromAction(dndzone, () => ({ items: orderedHosts, flipDurationMs: 150 }))}
                 onconsider={handleSort}
                 onfinalize={handleSort}
             >
