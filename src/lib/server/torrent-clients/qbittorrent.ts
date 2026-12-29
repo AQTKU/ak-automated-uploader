@@ -7,7 +7,7 @@ import { log } from '../util/log';
 import * as v from 'valibot';
 import posixPath from 'node:path/posix';
 import win32Path from 'node:path/win32';
-import { file } from 'bun';
+import { file, sleep } from 'bun';
 import responseToJson from '../util/response-to-json';
 
 export const settings: SettingsField[] = [
@@ -35,6 +35,12 @@ interface QBittorrentSettings extends TorrentClientSettings {
     password: string;
 }
 
+const TorrentInfoSchema = v.object({
+    progress: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+});
+
+type TorrentInfo = v.InferOutput<typeof TorrentInfoSchema>;
+
 class QBittorrent extends TorrentClient {
 
     public name: string = 'qBittorrent';
@@ -60,6 +66,9 @@ class QBittorrent extends TorrentClient {
 
     async configure(settings: QBittorrentSettings) {
 
+        /* Without a trailing slash, qui proxy URLs get their API keys eaten
+           when we join the relative endpoint path together later. I hope they
+           never get cute and use query strings. 🤞 */
         if (!settings.url.endsWith('/')) settings.url += '/';
 
         this.url = settings.url;
@@ -150,6 +159,13 @@ class QBittorrent extends TorrentClient {
 
     }
 
+    private async getTorrent(infoHash: string): Promise<TorrentInfo | null> {
+        const response = await this.get('api/v2/torrents/info', new URLSearchParams({ hashes: infoHash }));
+        const torrents = await response.json();
+        const validated = v.parse(v.array(TorrentInfoSchema), torrents);
+        return validated[0] ?? null;
+    }
+
     private async login(): Promise<void> {
 
         try {
@@ -209,7 +225,7 @@ class QBittorrent extends TorrentClient {
 
     }
 
-    async send(torrentPath: string, relativeContentPath: string | undefined, signal?: AbortSignal) {
+    async send(torrentPath: string, relativeContentPath: string | undefined, infoHash: string, signal?: AbortSignal) {
 
         try {
 
@@ -229,7 +245,7 @@ class QBittorrent extends TorrentClient {
 
             const formData = new FormData();
 
-            formData.set('skip_checking', 'true');
+            formData.set('seedMode', 'true');
             if (category) formData.set('category', category);
             else if (this.path.relative(save_path, contentFolder) !== '') {
                 formData.set('savepath', contentFolder);
@@ -237,10 +253,24 @@ class QBittorrent extends TorrentClient {
             }
             formData.set('torrents', file(torrentPath), basename(torrentPath));
 
+            const existing = await this.getTorrent(infoHash);
+            if (existing) {
+                if (existing.progress < 1) await this.update(infoHash, contentFolder, category, signal);
+                log(`Torrent ${basename(torrentPath)} was already added`, 'khaki');
+                return;
+            }
+
             await this.post('api/v2/torrents/add', formData, signal);
 
+            for (let attempt = 0; attempt < 10; attempt++) {
+                if (await this.getTorrent(infoHash)) return;
+                await sleep(500);
+            }
+
+            throw Error("Couldn't verify torrent was added")
+
         } catch (error) {
-            throw Error(errorString('Failed to upload torrent file', error));
+            throw Error(errorString("Couldn't add torrent", error));
         }
 
     }
@@ -249,6 +279,25 @@ class QBittorrent extends TorrentClient {
         if (posixPath.isAbsolute(savePath)) this.path = posixPath;
         else if (win32Path.isAbsolute(savePath)) this.path = win32Path;
         else throw Error(`Save path from qBittorrent settings isn't an absolute path, received "${savePath}"`)
+    }
+
+    private async update(infoHash: string, contentFolder: string, category?: string, signal?: AbortSignal) {
+
+        const params = (params: Record<string, string>) => new URLSearchParams(Object.assign({ hashes: infoHash }, params));
+
+        /* If we're here it's because the file we just created a torrent for
+           was already in qBittorrent, but probably at a different location.
+           Location comes first, so qBittorrent locks onto the file we just
+           added, then we can turn TMM and categories on if appropriate. The
+           other way around might overwrite a file in the wrong direction. */
+
+        await this.post('api/v2/torrents/setLocation', params({ location: contentFolder }), signal);
+
+        if (category) {
+            await this.post('api/v2/torrents/setCategory', params({ category }), signal);
+            await this.post('api/v2/torrents/setAutoManagement', params({ enable: 'true' }), signal);
+        }
+
     }
 
 }

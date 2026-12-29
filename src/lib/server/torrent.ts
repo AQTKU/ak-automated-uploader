@@ -272,4 +272,16 @@ export default class Torrent {
         try { this.resume(); } catch { }
     }
 
+    static async getInfoHash(path: string): Promise<string> {
+
+        const mkbrr = spawn(['mkbrr', 'inspect', path]);
+        const code = await mkbrr.exited;
+        if (code !== 0) throw Error(`mkbrr exited with code ${code}`);
+        const output = await new Response(mkbrr.stdout).text();
+        const match = output.match(/Hash:\s+([0-9a-f]+)/);
+        if (match === null) throw Error(`Couldn't find info hash in ${basename(path)}`);
+        return match[1]!;
+
+    }
+
 }

@@ -2,6 +2,7 @@ import settings from './settings';
 import { log } from './util/log';
 import { torrentClients } from './torrent-clients';
 import { dirname, isAbsolute, normalize, relative } from 'node:path';
+import Torrent from './torrent';
 
 export default async function sendTorrent(torrentPath: string, contentPath: string, signal: AbortSignal) {
 
@@ -22,6 +23,9 @@ export default async function sendTorrent(torrentPath: string, contentPath: stri
     const rootContentFolder = normalize(settings.contentFolder ?? '');
     const relativePath = relative(rootContentFolder, parentFolder);
     const isInside = rootContentFolder && !relativePath.startsWith('..') && !isAbsolute(relativePath);
-    await torrentClient.send(torrentPath, isInside ? relativePath : undefined, signal);
+
+    const infoHash = await Torrent.getInfoHash(torrentPath);
+    
+    await torrentClient.send(torrentPath, isInside ? relativePath : undefined, infoHash, signal);
 
 }

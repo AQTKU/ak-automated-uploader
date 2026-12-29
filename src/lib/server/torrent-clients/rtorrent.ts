@@ -100,7 +100,7 @@ class RTorrent extends TorrentClient {
         return `${method}="${escaped}"`;
     }
 
-    async send(torrentPath: string, relativeContentPath: string | undefined, signal?: AbortSignal) {
+    async send(torrentPath: string, relativeContentPath: string | undefined, infoHash: string, signal?: AbortSignal) {
 
         try {
 
