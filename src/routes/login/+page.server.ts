@@ -1,19 +1,35 @@
 import settings from '#lib/server/settings.js';
 import { error, redirect, type Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { addSession, checkSession } from '#lib/server/sessions.js';
+import {
+    addSession,
+    canRevealAuthToken,
+    checkSession,
+    clearTokenReveal,
+    TOKEN_REVEAL_COOKIE,
+} from '#lib/server/sessions.js';
 
-export const load = (async ({ cookies }) => {
+export const load = (async ({ cookies, setHeaders }) => {
     
     const session = cookies.get('akauSession');
     if (checkSession(session || '')) redirect(303, '/');
 
     const isFirstBoot = settings.isFirstBoot;
+    const revealCookie = cookies.get(TOKEN_REVEAL_COOKIE);
+    const canReveal = isFirstBoot || canRevealAuthToken(revealCookie);
+    if (revealCookie && !canReveal) {
+        cookies.delete(TOKEN_REVEAL_COOKIE, { path: '/login' });
+    }
+
     const authToken = settings.all().authToken;
     if (!authToken) error(500, 'Configuration error');
 
+    if (canReveal) {
+        setHeaders({ 'Cache-Control': 'no-store' });
+    }
+
     return {
-        authToken: isFirstBoot ? authToken : null
+        authToken: canReveal ? authToken : null
     }
 
 }) satisfies PageServerLoad;
@@ -35,6 +51,8 @@ export const actions = {
             secure: process.env.ORIGIN?.startsWith('https') ?? false,
         });
 
+        clearTokenReveal();
+        cookies.delete(TOKEN_REVEAL_COOKIE, { path: '/login' });
         settings.completeFirstBoot();
 
         redirect(303, '/');

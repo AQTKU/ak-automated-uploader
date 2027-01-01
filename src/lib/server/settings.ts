@@ -247,7 +247,6 @@ class Settings {
     async unsetAuthToken() {
         delete this.settings.authToken;
         this.settings.authToken = this.generateAuthToken();
-        this._isFirstBoot = true;
         await this.save();
     }
 
