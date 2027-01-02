@@ -1,6 +1,5 @@
 import type { Actions, PageServerLoad } from './$types';
 import errorString from '#lib/server/util/error-string.js';
-import { redirect } from '@sveltejs/kit';
 import { removeAllSessions } from '#lib/server/sessions.js';
 import type { SettingsField } from '#lib/types.js';
 
@@ -127,7 +126,12 @@ export const actions = {
         await locals.settings.unsetAuthToken();
         removeAllSessions();
         cookies.delete('akauSession', { path: '/' });
-        redirect(303, '/login');
+
+        return {
+            success: true,
+            from: 'resetAuthToken',
+            authToken: locals.settings.all().authToken,
+        };
 
     },
 

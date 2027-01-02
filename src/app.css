@@ -455,12 +455,12 @@ h3 {
     width: min(50rem, calc(100vw - 2rem));
 }
 
-#login .auth-token {
+.auth-token {
     background: var(--lighter-background);
     padding: 1rem;
 }
 
-#login .auth-token p {
+.auth-token p {
     margin: .5rem;
 }
 
@@ -468,7 +468,7 @@ h3 {
     display: block;
 }
 
-#login input {
+#login input, .auth-token input {
     min-width: min(30rem, 75vw);
     text-align: center;
 }
